@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GenRich — Smart Habits. Rich Generations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green-50:  #e8faf3;
+  --green-100: #c2f0dc;
+  --green-400: #2ecc8a;
+  --green-500: #1ab877;
+  --green-600: #0fa362;
+  --green-700: #087a4a;
+  --green-800: #076640;
+  --amber-50:  #fff8e7;
+  --amber-400: #f5b731;
+  --amber-600: #c9880e;
+  --red-50:    #fef0ef;
+  --red-400:   #f05252;
+  --red-600:   #c12f2f;
+  --ink:       #0f1a14;
+  --white: #ffffff
+  --ink-muted: #4a5c52;
+  --ink-faint: #8fa898;
+  --surface:   #f4f9f6;
+  --card:      #ffffff;
+  --border:    rgba(15,26,20,0.09);
+  --border-md: rgba(15,26,20,0.16);
+  --sh-sm: 0 1px 4px rgba(15,26,20,0.07), 0 0 0 0.5px rgba(15,26,20,0.05);
+  --sh-md: 0 4px 16px rgba(15,26,20,0.10), 0 0 0 0.5px rgba(15,26,20,0.05);
+  --sh-lg: 0 12px 40px rgba(15,26,20,0.13), 0 0 0 0.5px rgba(15,26,20,0.05);
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
+  --font-d: sans-serif;
+  --font-b: 'DM Sans', sans-serif;
+  --ease: 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-b); background: var(--surface); color: var(--ink); min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+/* HEADER */
+.app-header {
+  background: white; padding: 0 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; height: 80px;
+}
+.logo { font-family: var(--font-d); font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+.logo-dot { width: 100%; height: 100%; background: var(--white);
+  /* border-radius: 50%; animation: dot-pulse 2.4s ease-in-out infinite;  */
+}
+.logo-dot img {width:190px;}
+@keyframes dot-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(.8)} }
+.hdr-tag { font-size: 11px; color: rgba(255,255,255,0.38); font-weight: 400; letter-spacing:.04em; }
+
+/* NAV */
+.nav-tabs { display:flex; background:var(--card); border-bottom:1px solid var(--border); padding:0 1.25rem; overflow-x:auto; scrollbar-width:none; }
+.nav-tabs::-webkit-scrollbar { display:none; }
+.nav-tab { font-family:var(--font-b); font-size:13px; font-weight:500; color:var(--ink-faint); padding:13px 16px; border:none; background:none; cursor:pointer; border-bottom:2.5px solid transparent; transition:color var(--ease),border-color var(--ease); white-space:nowrap; display:flex; align-items:center; gap:5px; }
+.nav-tab:hover { color:var(--ink-muted); }
+.nav-tab.active { color:var(--green-600); border-bottom-color:var(--green-500); font-weight:600; }
+
+/* MAIN */
+.main { max-width:680px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+.page { display:none; animation:fadeUp .3s ease both; }
+.page.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* MONTH NAV */
+.month-nav-wrap { display:flex; align-items:center; justify-content:space-between; background:var(--card); border-radius:var(--r-lg); box-shadow:var(--sh-sm); padding:12px 16px; margin-bottom:1.25rem; }
+.month-btn { width:36px;height:36px; border-radius:var(--r-sm); border:1px solid var(--border-md); background:var(--surface); color:var(--ink-muted); cursor:pointer; font-size:16px; display:flex;align-items:center;justify-content:center; transition:all var(--ease); }
+.month-btn:hover { background:var(--green-50); border-color:var(--green-400); color:var(--green-600); }
+.month-center { text-align:center; }
+.month-name { font-family:var(--font-d); font-size:20px; font-weight:700; letter-spacing:-.3px; }
+.month-year { font-size:12px; color:var(--ink-faint); }
+
+/* INCOME CARD */
+.income-card { background:var(--ink); border-radius:var(--r-lg); padding:20px 22px; margin-bottom:1.25rem; position:relative; overflow:hidden; box-shadow:var(--sh-md); }
+.income-card::before { content:''; position:absolute; top:-50px;right:-50px; width:140px;height:140px; background:radial-gradient(circle,rgba(46,204,138,.18) 0%,transparent 70%); pointer-events:none; }
+.income-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.income-label-text { font-size:11px; color:rgba(255,255,255,.42); text-transform:uppercase; letter-spacing:.09em; font-weight:500; }
+.income-badge { font-size:10px; background:rgba(46,204,138,.14); color:var(--green-400); border:1px solid rgba(46,204,138,.22); border-radius:20px; padding:2px 8px; font-weight:600; letter-spacing:.04em; }
+.income-input-wrap { display:flex; align-items:baseline; gap:6px; }
+.currency-sym { font-family:var(--font-d); font-size:22px; font-weight:700; color:rgba(255,255,255,.45); }
+.income-input { font-family:var(--font-d); font-size:36px; font-weight:800; color:#fff; background:none; border:none; outline:none; width:100%; caret-color:var(--green-400); -moz-appearance:textfield; }
+.income-input::-webkit-outer-spin-button,.income-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.income-input::placeholder { color:rgba(255,255,255,.18); }
+
+/* SECTION LABEL */
+.section-label { font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-faint); font-weight:600; margin-bottom:10px; margin-top:1.5rem; padding-left:2px; }
+
+/* EXPENSE GRID */
+.expense-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.expense-card { background:var(--card); border-radius:var(--r-md); padding:14px; box-shadow:var(--sh-sm); border:1px solid var(--border); transition:border-color var(--ease),box-shadow var(--ease); }
+.expense-card:focus-within { border-color:var(--green-400); box-shadow:0 0 0 3px rgba(46,204,138,.12),var(--sh-sm); }
+.expense-card-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.exp-icon-wrap { width:30px;height:30px; border-radius:8px; display:flex;align-items:center;justify-content:center; font-size:15px; flex-shrink:0; }
+.expense-name-text { font-size:12px; font-weight:500; color:var(--ink-muted); }
+.expense-amount-row { display:flex; align-items:baseline; gap:3px; }
+.expense-sym { font-size:12px; color:var(--ink-faint); }
+.expense-input { font-family:var(--font-d); font-size:18px; font-weight:700; color:var(--ink); background:none; border:none; border-bottom:1.5px solid var(--border-md); outline:none; width:100%; padding-bottom:2px; transition:border-color var(--ease); -moz-appearance:textfield; }
+.expense-input::-webkit-outer-spin-button,.expense-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.expense-input:focus { border-bottom-color:var(--green-500); }
+.expense-input::placeholder { color:var(--border-md); font-weight:400; }
+
+/* SUMMARY STRIP */
+.summary-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:1.25rem; }
+.stat-card { background:var(--card); border-radius:var(--r-md); padding:14px; box-shadow:var(--sh-sm); border:1px solid var(--border); }
+.stat-label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); font-weight:600; margin-bottom:5px; }
+.stat-value { font-family:var(--font-d); font-size:20px; font-weight:700; color:var(--ink); line-height:1.1; }
+.stat-value.pos { color:var(--green-600); }
+.stat-value.neg { color:var(--red-600); }
+
+/* PROGRESS */
+.progress-card { background:var(--card); border-radius:var(--r-lg); padding:18px 20px; box-shadow:var(--sh-sm); border:1px solid var(--border); margin-top:1rem; }
+.progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.progress-title { font-size:13px; font-weight:500; color:var(--ink-muted); }
+.progress-pct { font-family:var(--font-d); font-size:22px; font-weight:800; transition:color var(--ease); }
+.progress-track { height:10px; background:var(--surface); border-radius:99px; overflow:hidden; border:1px solid var(--border); }
+.progress-fill { height:100%; border-radius:99px; transition:width .55s cubic-bezier(.4,0,.2,1),background .3s; }
+.progress-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--ink-faint); margin-top:6px; }
+
+/* RATING */
+.rating-card { border-radius:var(--r-lg); padding:18px 20px; display:flex; align-items:center; gap:16px; margin-top:1rem; border:1.5px solid transparent; transition:all .35s ease; box-shadow:var(--sh-sm); }
+.rating-badge { width:56px;height:56px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-family:var(--font-d); font-size:22px; font-weight:800; flex-shrink:0; transition:all .35s ease; }
+.rating-content { flex:1; min-width:0; }
+.rating-grade-row { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+.rating-grade-label { font-family:var(--font-d); font-size:16px; font-weight:700; }
+.rating-stars { font-size:12px; }
+.rating-desc { font-size:13px; line-height:1.4; }
+
+/* TIP */
+.tip-card { background:var(--amber-50); border:1px solid rgba(245,183,49,.3); border-radius:var(--r-md); padding:12px 16px; margin-top:1rem; display:flex; align-items:flex-start; gap:10px; font-size:13px; color:#6b4800; line-height:1.5; }
+.tip-icon { font-size:15px; flex-shrink:0; margin-top:1px; }
+
+/* SAVE BTN */
+.save-btn { width:100%; padding:15px 24px; border-radius:var(--r-md); background:var(--ink); color:#fff; font-family:var(--font-d); font-size:15px; font-weight:700; letter-spacing:.02em; border:none; cursor:pointer; transition:all var(--ease); display:flex;align-items:center;justify-content:center;gap:8px; margin-top:1.5rem; }
+.save-btn:hover { background:var(--green-800); transform:translateY(-1px); box-shadow:var(--sh-md); }
+.save-btn:active { transform:scale(.98); }
+.save-btn.saved { background:var(--green-600); }
+
+/* HISTORY */
+.history-list { display:flex; flex-direction:column; gap:10px; }
+.history-card { background:var(--card); border-radius:var(--r-md); padding:16px 18px; box-shadow:var(--sh-sm); border:1px solid var(--border); display:flex;align-items:center;gap:16px; transition:all var(--ease); cursor:pointer; }
+.history-card:hover { border-color:var(--green-400); box-shadow:var(--sh-md); transform:translateY(-1px); }
+.h-badge { width:44px;height:44px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-family:var(--font-d); font-size:17px; font-weight:800; flex-shrink:0; }
+.h-info { flex:1; min-width:0; }
+.h-month { font-family:var(--font-d); font-size:15px; font-weight:700; }
+.h-sub { font-size:12px; color:var(--ink-faint); margin-top:1px; }
+.h-bar-track { height:4px; background:var(--surface); border-radius:99px; margin-top:7px; overflow:hidden; }
+.h-bar-fill { height:100%; border-radius:99px; }
+.h-right { text-align:right; flex-shrink:0; }
+.h-pct { font-family:var(--font-d); font-size:17px; font-weight:700; }
+.h-saved { font-size:11px; color:var(--ink-faint); margin-top:1px; }
+
+/* EMPTY STATE */
+.empty { text-align:center; padding:3rem 1rem; }
+.empty-icon { font-size:40px; opacity:.45; margin-bottom:1rem; }
+.empty-title { font-size:15px; font-weight:500; color:var(--ink-muted); margin-bottom:4px; }
+.empty-sub { font-size:13px; color:var(--ink-faint); }
+
+/* INSIGHTS */
+.ins-card { background:var(--card); border-radius:var(--r-lg); padding:20px; box-shadow:var(--sh-sm); border:1px solid var(--border); margin-bottom:1rem; }
+.ins-title { font-family:var(--font-d); font-size:15px; font-weight:700; color:var(--ink); margin-bottom:14px; }
+.streak-num { font-family:var(--font-d); font-size:48px; font-weight:800; color:var(--green-500); line-height:1; }
+.streak-lbl { font-size:13px; color:var(--ink-muted); }
+.grade-pill { padding:5px 12px; border-radius:20px; font-family:var(--font-d); font-size:13px; font-weight:700; }
+.cat-row { display:flex; align-items:center; gap:10px; }
+.cat-icon { font-size:14px; width:20px; text-align:center; flex-shrink:0; }
+.cat-name { font-size:13px; color:var(--ink-muted); flex:1; }
+.cat-bar-wrap { width:90px; height:6px; background:var(--surface); border-radius:99px; overflow:hidden; }
+.cat-bar { height:100%; border-radius:99px; background:var(--green-400); }
+.cat-amt { font-size:13px; font-weight:600; width:60px; text-align:right; }
+.chart-wrap { position:relative; width:100%; height:220px; }
+
+/* ABOUT */
+.about-hero { background:var(--ink); border-radius:var(--r-xl); padding:32px 24px; text-align:center; margin-bottom:1.25rem; position:relative; overflow:hidden; }
+.about-hero::after { content:''; position:absolute; bottom:-30px;left:50%;transform:translateX(-50%); width:200px;height:80px; background:radial-gradient(ellipse,rgba(46,204,138,.2) 0%,transparent 70%); pointer-events:none; }
+.about-logo { font-family:var(--font-d); font-size:36px; font-weight:800; color:#fff; letter-spacing:-1px; }
+.about-logo span { color:var(--green-400); }
+.about-tagline { font-size:14px; color:rgba(255,255,255,.4); margin-top:6px; }
+.about-version { display:inline-block; margin-top:12px; font-size:11px; background:rgba(46,204,138,.12); color:var(--green-400); border:1px solid rgba(46,204,138,.2); border-radius:20px; padding:3px 10px; font-weight:600; }
+.about-sec { background:var(--card); border-radius:var(--r-lg); border:1px solid var(--border); overflow:hidden; margin-bottom:1rem; }
+.about-row { display:flex;align-items:flex-start;gap:14px; padding:16px 18px; border-bottom:1px solid var(--border); }
+.about-row:last-child { border-bottom:none; }
+.about-row-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+.about-row-text h4 { font-size:14px; font-weight:600; margin-bottom:2px; }
+.about-row-text p { font-size:13px; color:var(--ink-muted); line-height:1.5; }
+.danger-btn { background:none; border:1px solid var(--red-400); color:var(--red-600); border-radius:var(--r-sm); padding:9px 18px; cursor:pointer; font-size:13px; font-weight:500; font-family:var(--font-b); transition:background var(--ease); margin:0 18px 16px; }
+.danger-btn:hover { background:var(--red-50); }
+
+/* RATING STATES */
+.r-s  { background:#e8faf2; border-color:#2ecc8a; }
+.r-s  .rating-badge { background:var(--green-500); color:#fff; }
+.r-s  .rating-grade-label,.r-s  .rating-desc { color:var(--green-700); }
+.r-a  { background:#edf9f3; border-color:#5DCAA5; }
+.r-a  .rating-badge { background:#5DCAA5; color:#fff; }
+.r-a  .rating-grade-label,.r-a  .rating-desc { color:#0F6E56; }
+.r-b  { background:var(--amber-50); border-color:var(--amber-400); }
+.r-b  .rating-badge { background:var(--amber-400); color:#412402; }
+.r-b  .rating-grade-label,.r-b  .rating-desc { color:#854F0B; }
+.r-c  { background:#fff4e8; border-color:#EF9F27; }
+.r-c  .rating-badge { background:#EF9F27; color:#412402; }
+.r-c  .rating-grade-label,.r-c  .rating-desc { color:#854F0B; }
+.r-d  { background:var(--red-50); border-color:var(--red-400); }
+.r-d  .rating-badge { background:var(--red-400); color:#fff; }
+.r-d  .rating-grade-label,.r-d  .rating-desc { color:var(--red-600); }
+.r-none { background:var(--surface); border-color:var(--border); }
+.r-none .rating-badge { background:var(--card); color:var(--ink-faint); border:1px solid var(--border-md); }
+.r-none .rating-grade-label,.r-none .rating-desc { color:var(--ink-faint); }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff; padding:12px 22px; border-radius:99px; font-size:14px; font-weight:500; box-shadow:var(--sh-lg); z-index:999; transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s; opacity:0; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+@media(max-width:400px){
+  .stat-value{font-size:16px;}
+  .income-input{font-size:28px;}
+  .expense-grid{gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <span class="logo-dot">
+      <img src="images/genrich-logo.png" alt="GenRich" />
+    </span>
+  </div>
+  <!-- <span class="hdr-tag">Student Finance Tracker</span> -->
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" id="tab-tracker"  onclick="switchTab('tracker')">💰 Tracker</button>
+  <button class="nav-tab"        id="tab-history"  onclick="switchTab('history')">📅 History</button>
+  <button class="nav-tab"        id="tab-insights" onclick="switchTab('insights')">📊 Insights</button>
+  <button class="nav-tab"        id="tab-about"    onclick="switchTab('about')">ℹ️ About</button>
+</nav>
+
+<main class="main">
+
+  <!-- TRACKER -->
+  <div class="page active" id="page-tracker">
+
+    <div class="month-nav-wrap">
+      <button class="month-btn" onclick="changeMonth(-1)">&#8592;</button>
+      <div class="month-center">
+        <div class="month-name" id="monthName"></div>
+        <div class="month-year" id="monthYear"></div>
+      </div>
+      <button class="month-btn" onclick="changeMonth(1)">&#8594;</button>
+    </div>
+
+    <div class="income-card">
+      <div class="income-label-row">
+        <span class="income-label-text">Pocket money this month</span>
+        <span class="income-badge">INCOME</span>
+      </div>
+      <div class="income-input-wrap">
+        <span class="currency-sym">₹</span>
+        <input class="income-input" type="number" id="incomeInput" placeholder="0" min="0" oninput="update()" />
+      </div>
+    </div>
+
+    <div class="section-label">Where did the money go?</div>
+    <div class="expense-grid" id="expenseGrid"></div>
+
+    <div class="summary-strip">
+      <div class="stat-card"><div class="stat-label">Income</div><div class="stat-value" id="sumIncome">₹0</div></div>
+      <div class="stat-card"><div class="stat-label">Spent</div><div class="stat-value" id="sumSpent">₹0</div></div>
+      <div class="stat-card"><div class="stat-label">Saved</div><div class="stat-value pos" id="sumSaved">₹0</div></div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-title">Savings rate</span>
+        <span class="progress-pct" id="progressPct" style="color:var(--green-500)">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%;background:var(--green-400)"></div>
+      </div>
+      <div class="progress-labels">
+        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+      </div>
+    </div>
+
+    <div class="rating-card r-none" id="ratingCard">
+      <div class="rating-badge" id="ratingBadge">—</div>
+      <div class="rating-content">
+        <div class="rating-grade-row">
+          <span class="rating-grade-label" id="ratingTitle">Enter your details</span>
+          <span class="rating-stars" id="ratingStars"></span>
+        </div>
+        <div class="rating-desc" id="ratingDesc">Fill in your income and expenses to get your savings grade.</div>
+      </div>
+    </div>
+
+    <div class="tip-card" id="tipCard" style="display:none">
+      <span class="tip-icon">💡</span>
+      <span id="tipText"></span>
+    </div>
+
+    <button class="save-btn" id="saveBtn" onclick="saveMonth()">
+      <span id="saveBtnText">Save this month</span><span id="saveBtnArrow">→</span>
+    </button>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div class="section-label" style="margin-top:0">All months</div>
+    <div id="historyContainer"></div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="page" id="page-insights">
+    <div class="section-label" style="margin-top:0">Your stats</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem">
+      <div class="ins-card" style="margin-bottom:0">
+        <div class="ins-title">Saving streak 🔥</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="streak-num" id="streakCount">0</div>
+          <div class="streak-lbl">months<br>in a row<br>with savings</div>
+        </div>
+      </div>
+      <div class="ins-card" style="margin-bottom:0">
+        <div class="ins-title">Best month 🏆</div>
+        <div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--green-600)" id="bestMonthPct">—</div>
+        <div style="font-size:12px;color:var(--ink-faint);margin-top:3px" id="bestMonthName">No data yet</div>
+      </div>
+    </div>
+
+    <div class="ins-card">
+      <div class="ins-title">Grade distribution</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="gradeDist">
+        <span style="color:var(--ink-faint);font-size:13px">No data yet</span>
+      </div>
+    </div>
+
+    <div class="ins-card">
+      <div class="ins-title">Savings trend (last 6 months)</div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+
+    <div class="ins-card">
+      <div class="ins-title">Top spending categories (all time)</div>
+      <div style="display:flex;flex-direction:column;gap:10px" id="catBreakdown">
+        <span style="color:var(--ink-faint);font-size:13px">No data yet</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="page" id="page-about">
+    <div class="about-hero">
+      <div class="about-logo">Gen<span>Rich</span></div>
+      <div class="about-tagline">Build wealth habits from day one</div>
+      <div class="about-version">Phase 1 · v1.0</div>
+    </div>
+
+    <div class="about-sec">
+      <div class="about-row">
+        <span class="about-row-icon">🎯</span>
+        <div class="about-row-text">
+          <h4>Our mission</h4>
+          <p>GenRich helps students understand money early — track pocket money, watch savings grow, and build lifelong financial discipline.</p>
+        </div>
+      </div>
+      <div class="about-row">
+        <span class="about-row-icon">⭐</span>
+        <div class="about-row-text">
+          <h4>Savings grading system</h4>
+          <p><strong>S (50%+):</strong> Savings Superstar &nbsp;·&nbsp; <strong>A (30–49%):</strong> Excellent &nbsp;·&nbsp; <strong>B (20–29%):</strong> Good &nbsp;·&nbsp; <strong>C (10–19%):</strong> Improving &nbsp;·&nbsp; <strong>D (&lt;10%):</strong> Start saving</p>
+        </div>
+      </div>
+      <div class="about-row">
+        <span class="about-row-icon">🔒</span>
+        <div class="about-row-text">
+          <h4>Your data stays with you</h4>
+          <p>All data is saved locally on your device. Nothing is ever uploaded to any server. Your finances are completely private.</p>
+        </div>
+      </div>
+      <div class="about-row">
+        <span class="about-row-icon">🚀</span>
+        <div class="about-row-text">
+          <h4>What's coming in Phase 2</h4>
+          <p>Savings goals, peer comparison, parent dashboards, spending predictions, and achievement badges.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-sec">
+      <div class="about-row">
+        <span class="about-row-icon">🗑️</span>
+        <div class="about-row-text">
+          <h4>Reset all data</h4>
+          <p>This will permanently delete all your saved history and cannot be undone.</p>
+        </div>
+      </div>
+      <button class="danger-btn" onclick="resetData()">Reset all data</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const CATS = [
+  { name:'Food',      icon:'🍕', iconBg:'#fee2e1' },
+  { name:'Transport', icon:'🚌', iconBg:'#dbeafe' },
+  { name:'Movies',    icon:'🎬', iconBg:'#f3e8ff' },
+  { name:'Sports',    icon:'⚽', iconBg:'#dcfce7' },
+  { name:'Shopping',  icon:'🛒', iconBg:'#fed7aa' },
+  { name:'Games',     icon:'🎮', iconBg:'#e9d5ff' },
+  { name:'Books',     icon:'📚', iconBg:'#bbf7d0' },
+  { name:'Other',     icon:'📌', iconBg:'#e2e8f0' },
+];
+
+const RATINGS = [
+  { min:50, grade:'S', cls:'r-s', label:'Savings Superstar!',   desc:"Incredible discipline! You're building real wealth habits.",    stars:'⭐⭐⭐⭐⭐' },
+  { min:30, grade:'A', cls:'r-a', label:'Excellent Saver!',     desc:"You're ahead of most students your age. Keep it up!",           stars:'⭐⭐⭐⭐' },
+  { min:20, grade:'B', cls:'r-b', label:'Good Progress!',       desc:'Solid savings habit — push a little more this month.',         stars:'⭐⭐⭐' },
+  { min:10, grade:'C', cls:'r-c', label:'Room to Improve',      desc:'Try cutting one expense category next month.',                  stars:'⭐⭐' },
+  { min: 0, grade:'D', cls:'r-d', label:'Start Saving!',        desc:'Even saving 10% builds a powerful habit over time.',           stars:'⭐' },
+];
+
+const GRADE_COLORS = { S:['#e8faf2','#2ecc8a'], A:['#edf9f3','#5DCAA5'], B:['#fff8e7','#f5b731'], C:['#fff4e8','#EF9F27'], D:['#fef0ef','#f05252'] };
+
+const TIPS = {
+  Food:      '🍱 Packing lunch from home instead of eating out can cut food costs by 30–40%!',
+  Transport: '🚴 Try cycling or walking short distances — saves money and keeps you fit.',
+  Movies:    '🎟️ Look for student discounts or book group tickets for cheaper rates.',
+  Shopping:  '🛍️ Try the 24-hour rule: wait a day before any unplanned purchase to avoid impulse buys.',
+  Games:     '🎮 Platforms like Epic Games offer free games every week — check before buying!',
+  Books:     '📖 Your school or public library likely has the book you need for free.',
+  Sports:    '🏃 Join college clubs for subsidised sports gear and court bookings.',
+  Other:     '📌 Review your "Other" spending — small random purchases add up fast!',
+  Default:   '📐 Try the 50-30-20 rule: 50% needs, 30% wants, 20% savings.',
+};
+
+let currentMonth = new Date().getMonth();
+let currentYear  = new Date().getFullYear();
+let db = {};
+let trendChart = null;
+
+/* ── STORAGE ── */
+function dbLoad() {
+  try { db = JSON.parse(localStorage.getItem('genrich_v1') || '{}'); } catch(e) { db = {}; }
+}
+function dbSave() {
+  try { localStorage.setItem('genrich_v1', JSON.stringify(db)); } catch(e) {}
+}
+
+/* ── UTILS ── */
+function getKey(y, m) { return `${y}-${String(m).padStart(2,'0')}`; }
+function curKey()     { return getKey(currentYear, currentMonth); }
+function fmt(n) {
+  if (n >= 100000) return (n/100000).toFixed(1).replace(/\.0$/,'') + 'L';
+  if (n >= 1000)   return (n/1000).toFixed(1).replace(/\.0$/,'') + 'K';
+  return Math.round(n).toLocaleString('en-IN');
+}
+function calcPct(d) {
+  const income = parseFloat(d.income) || 0;
+  const spent  = Object.values(d.expenses || {}).reduce((a,b) => a + parseFloat(b||0), 0);
+  return income > 0 ? Math.round(((income - spent) / income) * 100) : null;
+}
+function getRating(pct) {
+  return RATINGS.find(r => pct >= r.min) || RATINGS[RATINGS.length - 1];
+}
+
+/* ── BUILD GRID ── */
+function buildGrid() {
+  const grid = document.getElementById('expenseGrid');
+  grid.innerHTML = '';
+  CATS.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'expense-card';
+    card.innerHTML =
+      `<div class="expense-card-top">
+        <div class="exp-icon-wrap" style="background:${cat.iconBg}">${cat.icon}</div>
+        <span class="expense-name-text">${cat.name}</span>
+       </div>
+       <div class="expense-amount-row">
+         <span class="expense-sym">₹</span>
+         <input class="expense-input" type="number" id="exp_${cat.name}" placeholder="0" min="0" oninput="update()" />
+       </div>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ── LOAD MONTH ── */
+function loadMonth() {
+  document.getElementById('monthName').textContent = MONTHS[currentMonth];
+  document.getElementById('monthYear').textContent = currentYear;
+  const data = db[curKey()] || {};
+  document.getElementById('incomeInput').value = data.income || '';
+  CATS.forEach(cat => {
+    const el = document.getElementById('exp_' + cat.name);
+    if (el) el.value = data.expenses?.[cat.name] || '';
+  });
+  update();
+}
+
+/* ── LIVE UPDATE ── */
+function update() {
+  const income = parseFloat(document.getElementById('incomeInput').value) || 0;
+  let spent = 0;
+  const expMap = {};
+  CATS.forEach(cat => {
+    const v = parseFloat(document.getElementById('exp_' + cat.name)?.value || '0') || 0;
+    expMap[cat.name] = v;
+    spent += v;
+  });
+  const saved = income - spent;
+  const pct   = income > 0 ? Math.round((saved / income) * 100) : 0;
+  const cpct  = Math.max(0, Math.min(100, pct));
+
+  document.getElementById('sumIncome').textContent = '₹' + fmt(income);
+  document.getElementById('sumSpent').textContent  = '₹' + fmt(spent);
+  const savedEl = document.getElementById('sumSaved');
+  savedEl.textContent  = (saved < 0 ? '-₹' : '₹') + fmt(Math.abs(saved));
+  savedEl.className    = 'stat-value ' + (saved >= 0 ? 'pos' : 'neg');
+
+  const fill   = document.getElementById('progressFill');
+  const pctEl  = document.getElementById('progressPct');
+  const barCol = pct >= 30 ? '#2ecc8a' : pct >= 10 ? '#f5b731' : '#f05252';
+  const txtCol = pct >= 30 ? '#0fa362' : pct >= 10 ? '#c9880e' : '#c12f2f';
+  fill.style.width      = cpct + '%';
+  fill.style.background = barCol;
+  pctEl.textContent     = pct + '%';
+  pctEl.style.color     = txtCol;
+
+  const rCard = document.getElementById('ratingCard');
+  if (income > 0) {
+    const r = getRating(pct);
+    rCard.className = 'rating-card ' + r.cls;
+    document.getElementById('ratingBadge').textContent   = r.grade;
+    document.getElementById('ratingTitle').textContent   = r.grade + ' · ' + r.label;
+    document.getElementById('ratingStars').textContent   = r.stars;
+    document.getElementById('ratingDesc').textContent    = r.desc;
+
+    const topCat  = Object.entries(expMap).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0];
+    const tipKey  = topCat ? topCat[0] : 'Default';
+    document.getElementById('tipCard').style.display     = 'flex';
+    document.getElementById('tipText').textContent       = TIPS[tipKey] || TIPS.Default;
+  } else {
+    rCard.className = 'rating-card r-none';
+    document.getElementById('ratingBadge').textContent  = '—';
+    document.getElementById('ratingTitle').textContent  = 'Enter your details';
+    document.getElementById('ratingStars').textContent  = '';
+    document.getElementById('ratingDesc').textContent   = 'Fill in your income and expenses to get your savings grade.';
+    document.getElementById('tipCard').style.display    = 'none';
+  }
+}
+
+/* ── SAVE ── */
+function saveMonth() {
+  const income = parseFloat(document.getElementById('incomeInput').value) || 0;
+  const expenses = {};
+  CATS.forEach(cat => {
+    const v = parseFloat(document.getElementById('exp_' + cat.name)?.value || '0') || 0;
+    if (v > 0) expenses[cat.name] = v;
+  });
+  db[curKey()] = { income, expenses };
+  dbSave();
+  const btn = document.getElementById('saveBtn');
+  btn.classList.add('saved');
+  document.getElementById('saveBtnText').textContent = 'Saved!';
+  document.getElementById('saveBtnArrow').textContent = '✓';
+  showToast('Month saved successfully!');
+  setTimeout(() => {
+    btn.classList.remove('saved');
+    document.getElementById('saveBtnText').textContent = 'Save this month';
+    document.getElementById('saveBtnArrow').textContent = '→';
+  }, 2200);
+}
+
+/* ── CHANGE MONTH ── */
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth <  0) { currentMonth = 11; currentYear--; }
+  loadMonth();
+}
+
+/* ── HISTORY ── */
+function renderHistory() {
+  const entries = Object.entries(db).sort((a,b) => b[0].localeCompare(a[0]));
+  const container = document.getElementById('historyContainer');
+  if (entries.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">No history yet</div><div class="empty-sub">Save a month from the Tracker tab to see it here.</div></div>`;
+    return;
+  }
+  container.innerHTML = '<div class="history-list">' + entries.map(([k, d]) => {
+    const [yr, mo] = k.split('-');
+    const income = parseFloat(d.income) || 0;
+    const spent  = Object.values(d.expenses || {}).reduce((a,b) => a + parseFloat(b||0), 0);
+    const saved  = income - spent;
+    const pct    = income > 0 ? Math.round((saved / income) * 100) : 0;
+    const r      = getRating(pct);
+    const [bg, fg] = GRADE_COLORS[r.grade] || ['#f4f9f6','#8fa898'];
+    const barCol = pct >= 30 ? '#2ecc8a' : pct >= 10 ? '#f5b731' : '#f05252';
+    return `<div class="history-card" onclick="jumpToMonth(${parseInt(yr)},${parseInt(mo)-1})">
+      <div class="h-badge" style="background:${bg};color:${fg}">${r.grade}</div>
+      <div class="h-info">
+        <div class="h-month">${MONTHS[parseInt(mo)-1]} ${yr}</div>
+        <div class="h-sub">Income ₹${fmt(income)} · Saved ₹${fmt(Math.max(0,saved))}</div>
+        <div class="h-bar-track"><div class="h-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%;background:${barCol}"></div></div>
+      </div>
+      <div class="h-right">
+        <div class="h-pct" style="color:${barCol}">${pct}%</div>
+        <div class="h-saved">saved</div>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function jumpToMonth(yr, mo) {
+  currentYear  = yr;
+  currentMonth = mo;
+  switchTab('tracker');
+  loadMonth();
+}
+
+/* ── INSIGHTS ── */
+function renderInsights() {
+  const entries = Object.entries(db).sort((a,b) => b[0].localeCompare(a[0]));
+
+  if (entries.length === 0) {
+    document.getElementById('streakCount').textContent  = '0';
+    document.getElementById('bestMonthPct').textContent  = '—';
+    document.getElementById('bestMonthName').textContent = 'No data yet';
+    document.getElementById('gradeDist').innerHTML = '<span style="color:var(--ink-faint);font-size:13px">No data yet</span>';
+    document.getElementById('catBreakdown').innerHTML   = '<span style="color:var(--ink-faint);font-size:13px">No data yet</span>';
+    renderTrendChart([], []);
+    return;
+  }
+
+  // Streak
+  let streak = 0;
+  for (const [k, d] of entries) {
+    const income = parseFloat(d.income)||0;
+    const spent  = Object.values(d.expenses||{}).reduce((a,b)=>a+parseFloat(b||0),0);
+    if (income > 0 && income > spent) streak++;
+    else break;
+  }
+  document.getElementById('streakCount').textContent = streak;
+
+  // Best month
+  let bestPct = -Infinity, bestKey = null;
+  entries.forEach(([k,d]) => {
+    const income = parseFloat(d.income)||0;
+    const spent  = Object.values(d.expenses||{}).reduce((a,b)=>a+parseFloat(b||0),0);
+    const p      = income > 0 ? (income-spent)/income*100 : -Infinity;
+    if (p > bestPct) { bestPct = p; bestKey = k; }
+  });
+  if (bestKey) {
+    const [yr,mo] = bestKey.split('-');
+    document.getElementById('bestMonthPct').textContent  = Math.round(bestPct) + '% saved';
+    document.getElementById('bestMonthName').textContent = MONTHS[parseInt(mo)-1] + ' ' + yr;
+  }
+
+  // Grade distribution
+  const gc = { S:0,A:0,B:0,C:0,D:0 };
+  entries.forEach(([k,d]) => {
+    const p = calcPct(d);
+    if (p !== null) gc[getRating(p).grade]++;
+  });
+  document.getElementById('gradeDist').innerHTML = Object.entries(gc)
+    .filter(([,c])=>c>0)
+    .map(([g,c]) => {
+      const [bg,fg] = GRADE_COLORS[g];
+      return `<span class="grade-pill" style="background:${bg};color:${fg}">${g}: ${c}</span>`;
+    }).join('') || '<span style="color:var(--ink-faint);font-size:13px">No graded months yet</span>';
+
+  // Trend
+  const last6      = entries.slice(0,6).reverse();
+  const tLabels    = last6.map(([k])=>{ const [,mo]=k.split('-'); return MONTHS_SHORT[parseInt(mo)-1]; });
+  const tData      = last6.map(([k,d])=>{ const p=calcPct(d); return p===null?0:Math.max(0,p); });
+  renderTrendChart(tLabels, tData);
+
+  // Category totals
+  const catTotals = {};
+  CATS.forEach(c=>{ catTotals[c.name]=0; });
+  entries.forEach(([k,d])=>{
+    Object.entries(d.expenses||{}).forEach(([cat,val])=>{ catTotals[cat]=(catTotals[cat]||0)+parseFloat(val||0); });
+  });
+  const maxCat    = Math.max(...Object.values(catTotals), 1);
+  const sortedCats = Object.entries(catTotals).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('catBreakdown').innerHTML = sortedCats.length > 0
+    ? sortedCats.map(([cat,val])=>{
+        const c = CATS.find(x=>x.name===cat);
+        return `<div class="cat-row">
+          <span class="cat-icon">${c?c.icon:'📌'}</span>
+          <span class="cat-name">${cat}</span>
+          <div class="cat-bar-wrap"><div class="cat-bar" style="width:${Math.round(val/maxCat*100)}%"></div></div>
+          <span class="cat-amt">₹${fmt(val)}</span>
+        </div>`;
+      }).join('')
+    : '<span style="color:var(--ink-faint);font-size:13px">No expense data yet</span>';
+}
+
+function renderTrendChart(labels, data) {
+  if (trendChart) { trendChart.destroy(); trendChart = null; }
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  trendChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: data.map(v => v>=30?'#2ecc8a':v>=10?'#f5b731':'#f05252'),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks:{ label:c=>c.parsed.y+'% saved' } }
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{color:'#8fa898',font:{size:12}}, border:{display:false} },
+        y: { grid:{color:'rgba(15,26,20,0.05)'}, ticks:{color:'#8fa898',font:{size:12},callback:v=>v+'%'}, min:0, max:100, border:{display:false} }
+      }
+    }
+  });
+}
+
+/* ── TAB SWITCH ── */
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'history')  renderHistory();
+  if (tab === 'insights') renderInsights();
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ── RESET ── */
+function resetData() {
+  if (confirm('Are you sure? This will permanently delete all saved data.')) {
+    db = {};
+    try { localStorage.removeItem('genrich_v1'); } catch(e) {}
+    loadMonth();
+    showToast('All data has been reset.');
+  }
+}
+
+/* ── INIT ── */
+dbLoad();
+buildGrid();
+loadMonth();
+</script>
+</body>
+</html>
